@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APimóvel CRM - Sistema Imobiliário</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#1e293b}
+input,select,textarea,button{font-family:inherit}
+
+/* LOGIN */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e40af,#7c3aed);padding:20px}
+.login-box{background:#fff;padding:40px;border-radius:24px;box-shadow:0 25px 60px rgba(0,0,0,.3);max-width:420px;width:100%;animation:fadeIn .5s}
+.login-box .logo{text-align:center;margin-bottom:30px}
+.login-box .logo .icon{font-size:56px;margin-bottom:8px}
+.login-box .logo h1{font-size:28px;color:#1e293b}
+.login-box .logo p{color:#64748b;font-size:15px}
+.login-box label{display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:6px;margin-top:16px}
+.login-box input{width:100%;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;transition:.2s}
+.login-box input:focus{border-color:#2563eb;outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.btn{width:100%;padding:14px;background:#2563eb;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-sm{width:auto;padding:8px 16px;font-size:13px;border-radius:8px}
+.btn-green{background:#10b981}.btn-green:hover{background:#059669}
+.btn-red{background:#ef4444}.btn-red:hover{background:#dc2626}
+.btn-purple{background:#8b5cf6}.btn-purple:hover{background:#7c3aed}
+.btn-yellow{background:#f59e0b;color:#1e293b}.btn-yellow:hover{background:#d97706}
+.btn-outline{background:transparent;border:2px solid #e2e8f0;color:#475569}.btn-outline:hover{background:#f8fafc}
+.error-msg{background:#fee2e2;color:#dc2626;padding:12px;border-radius:10px;margin-bottom:16px;text-align:center;font-size:14px;display:none;animation:shake .3s}
+.info-box{background:#f0f9ff;border:1px solid #bae6fd;padding:16px;border-radius:12px;margin-top:24px;font-size:13px;color:#0369a1}
+.info-box strong{display:block;margin-bottom:6px}
+
+/* APP */
+.app{display:none;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100%;background:#fff;padding:20px 14px;box-shadow:2px 0 15px rgba(0,0,0,.06);overflow-y:auto;z-index:50;transition:.3s}
+.sidebar .brand{padding:6px 10px;margin-bottom:24px}
+.sidebar .brand h2{color:#2563eb;font-size:22px;display:flex;align-items:center;gap:8px}
+.sidebar .brand p{color:#94a3b8;font-size:12px;margin-top:2px;padding-left:32px}
+.nav-item{padding:12px 14px;margin:3px 0;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s;display:flex;align-items:center;gap:10px;color:#475569;font-weight:500}
+.nav-item:hover{background:#f1f5f9;color:#1e293b}
+.nav-item.active{background:#2563eb;color:#fff}
+.nav-item .emoji{font-size:18px;width:24px;text-align:center}
+.sidebar .user-box{position:absolute;bottom:60px;left:14px;right:14px;padding:12px;background:#f8fafc;border-radius:10px;font-size:13px}
+.sidebar .user-box .name{font-weight:600;color:#1e293b}
+.sidebar .user-box .role{color:#94a3b8;font-size:12px}
+.sidebar .logout-btn{position:absolute;bottom:14px;left:14px;right:14px;padding:11px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.sidebar .logout-btn:hover{background:#fecaca}
+
+/* MAIN */
+.main{margin-left:240px;padding:28px;min-height:100vh}
+
+/* CARDS */
+.grid{display:grid;gap:16px;margin-bottom:24px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 1px 8px rgba(0,0,0,.05);transition:.2s}
+.card:hover{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.card .card-label{color:#94a3b8;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.card .card-value{font-size:32px;font-weight:800;margin:6px 0 2px}
+.card .card-sub{color:#94a3b8;font-size:12px}
+
+/* TABLE */
+.table-wrap{background:#fff;border-radius:14px;box-shadow:0 1px 8px rgba(0,0,0,.05);overflow:hidden}
+.table-wrap h2{padding:20px 20px 0;font-size:18px}
+table{width:100%;border-collapse:collapse}
+th{background:#f8fafc;padding:12px 16px;text-align:left;font-size:11px;text-transform:uppercase;color:#94a3b8;letter-spacing:.8px;font-weight:600}
+td{padding:14px 16px;border-top:1px solid #f1f5f9;font-size:14px}
+tr:hover td{background:#fafbfd}
+.badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block;white-space:nowrap}
+.b-blue{background:#dbeafe;color:#1e40af}
+.b-green{background:#dcfce7;color:#166534}
+.b-yellow{background:#fef3c7;color:#92400e}
+.b-red{background:#fee2e2;color:#991b1b}
+.b-purple{background:#e0e7ff;color:#3730a3}
+.b-gray{background:#f1f5f9;color:#475569}
+.tag{display:inline-block;padding:3px 8px;background:#e0e7ff;color:#3730a3;border-radius:6px;font-size:11px;margin:2px;font-weight:500}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* SEARCH */
+.search-bar{width:100%;padding:13px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;margin-bottom:16px;transition:.2s}
+.search-bar:focus{border-color:#2563eb;outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+/* TABS */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab-btn{padding:8px 18px;border-radius:10px;cursor:pointer;font-size:13px;background:#f1f5f9;border:none;font-weight:500;transition:.15s;color:#475569}
+.tab-btn:hover{background:#e2e8f0}
+.tab-btn.active{background:#2563eb;color:#fff}
+
+/* KANBAN */
+.kanban{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px}
+.kanban-col{min-width:200px;background:#f8fafc;padding:14px;border-radius:12px;flex-shrink:0;border-top:3px solid #94a3b8}
+.kanban-col h4{font-size:12px;text-transform:uppercase;color:#64748b;margin-bottom:12px;letter-spacing:.5px;font-weight:700}
+.kanban-item{background:#fff;padding:12px;margin-bottom:8px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);font-size:13px;cursor:grab;transition:.15s;border-left:3px solid transparent}
+.kanban-item:hover{box-shadow:0 4px 12px rgba(0,0,0,.1);transform:translateY(-1px)}
+.kanban-item .ki-name{font-weight:600;margin-bottom:4px}
+.kanban-item small{color:#94a3b8}
+.kanban-empty{text-align:center;padding:20px;color:#cbd5e1;font-size:12px;border:2px dashed #e2e8f0;border-radius:8px}
+
+/* ACTION CARDS */
+.action-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px}
+.action-card{padding:22px;border-radius:14px;color:#fff;cursor:pointer;transition:.2s}
+.action-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.15)}
+.action-card h3{font-size:16px;margin-bottom:6px}
+.action-card p{opacity:.85;font-size:13px}
+
+/* STATS */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.stat-row:last-child{border:none}
+
+/* CHAT */
+.chat-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;height:520px}
+.chat-list{background:#fff;border-radius:14px;box-shadow:0 1px 8px rgba(0,0,0,.05);overflow-y:auto;padding:8px}
+.chat-contact{padding:14px;border-radius:10px;margin-bottom:4px;cursor:pointer;transition:.15s}
+.chat-contact:hover{background:#f1f5f9}
+.chat-contact.active{background:#dbeafe}
+.chat-contact .cc-name{font-weight:600;font-size:14px}
+.chat-contact .cc-msg{color:#94a3b8;font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-window{background:#fff;border-radius:14px;box-shadow:0 1px 8px rgba(0,0,0,.05);display:flex;flex-direction:column}
+.chat-header{padding:14px 18px;border-bottom:1px solid #f1f5f9;font-weight:600}
+.chat-messages{flex:1;padding:18px;overflow-y:auto;background:#f8fafc}
+.msg{max-width:75%;padding:12px 16px;border-radius:14px;margin-bottom:10px;font-size:14px;line-height:1.5}
+.msg-in{background:#fff;border:1px solid #e2e8f0;margin-right:auto;border-bottom-left-radius:4px}
+.msg-out{background:#2563eb;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg-time{font-size:11px;margin-top:4px;opacity:.6}
+.chat-input{padding:14px;border-top:1px solid #f1f5f9;display:flex;gap:10px}
+.chat-input input{flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px}
+.chat-input input:focus{border-color:#2563eb;outline:none}
+
+/* PROGRESS BAR */
+.progress-bar{background:#e2e8f0;height:22px;border-radius:6px;overflow:hidden;display:inline-block;width:200px}
+.progress-fill{height:100%;border-radius:6px;text-align:center;color:#fff;font-size:11px;font-weight:600;line-height:22px;transition:.3s}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s}
+.modal-overlay.show{display:flex}
+.modal-content{background:#fff;padding:32px;border-radius:20px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;animation:slideUp .3s}
+.modal-content h2{font-size:20px;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.modal-content label{display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:5px;margin-top:14px}
+.modal-content input,.modal-content select,.modal-content textarea{width:100%;padding:11px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;transition:.2s}
+.modal-content input:focus,.modal-content select:focus,.modal-content textarea:focus{border-color:#2563eb;outline:none}
+.modal-content textarea{height:90px;resize:vertical}
+.modal-close{float:right;font-size:28px;cursor:pointer;color:#94a3b8;background:none;border:none;line-height:1}
+.modal-close:hover{color:#ef4444}
+
+/* HEADER */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-header h1{font-size:26px;margin:0}
+
+/* FLEX */
+.flex{display:flex;align-items:center;gap:8px}
+.mt{margin-top:16px}
+.mb{margin-bottom:16px}
+
+/* IMOVEL CARD */
+.imovel-card{background:#fff;border-radius:14px;box-shadow:0 1px 8px rgba(0,0,0,.05);overflow:hidden;transition:.2s}
+.imovel-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.1);transform:translateY(-2px)}
+.imovel-img{height:140px;display:flex;align-items:center;justify-content:center;font-size:56px}
+.imovel-body{padding:18px}
+.imovel-body .code{margin-bottom:6px}
+.imovel-body h3{font-size:16px;margin-bottom:6px}
+.imovel-body .details{color:#64748b;font-size:13px;margin-bottom:8px}
+.imovel-body .price{font-size:22px;font-weight:800;color:#2563eb}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.sidebar{width:100%;height:auto;position:relative;padding:12px}
+.sidebar .user-box,.sidebar .logout-btn{position:static;margin-top:10px}
+.main{margin-left:0;padding:16px}
+.g4{grid-template-columns:1fr 1fr}
+.kanban{flex-direction:column}
+.kanban-col{min-width:100%}
+.chat-layout{grid-template-columns:1fr;height:auto}
+.chat-list{max-height:200px}
+.login-box{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="loginScreen" class="login">
+<div class="login-box">
+<div class="logo">
+<div class="icon">🏠</div>
+<h1>APimóvel CRM</h1>
+<p>CRM Imobiliário Inteligente</p>
+</div>
+<div id="loginError" class="error-msg"></div>
+<label>Email</label>
+<input type="email" id="loginEmail" placeholder="seu@email.com" value="admin@apimovell.com.br">
+<label>Senha</label>
+<input type="password" id="loginPassword" placeholder="••••••••" value="admin123">
+<button class="btn" style="margin-top:20px" onclick="handleLogin()">🚀 Entrar no Sistema</button>
+<div class="info-box">
+<strong>📧 Contas de Acesso para Teste:</strong>
+Admin: admin@apimovell.com.br / admin123<br>
+Corretor: joao@apimovell.com.br / corretor123
+</div>
+</div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="appScreen" class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<div class="brand">
+<h2>🏠 APimóvel</h2>
+<p>CRM Imobiliário</p>
+</div>
+<div id="userInfo" class="user-box"></div>
+<div class="nav-item active" onclick="navigate('dashboard',this)"><span class="emoji">📊</span> Dashboard</div>
+<div class="nav-item" onclick="navigate('leads',this)"><span class="emoji">👥</span> Leads</div>
+<div class="nav-item" onclick="navigate('kanban',this)"><span class="emoji">🎯</span> Funil de Vendas</div>
+<div class="nav-item" onclick="navigate('imoveis',this)"><span class="emoji">🏘️</span> Imóveis</div>
+<div class="nav-item" onclick="navigate('radar',this)"><span class="emoji">🤖</span> Radar IA</div>
+<div class="nav-item" onclick="navigate('agenda',this)"><span class="emoji">📅</span> Agenda</div>
+<div class="nav-item" onclick="navigate('tarefas',this)"><span class="emoji">✅</span> Tarefas</div>
+<div class="nav-item" onclick="navigate('whatsapp',this)"><span class="emoji">💬</span> WhatsApp</div>
+<div class="nav-item" onclick="navigate('relatorios',this)"><span class="emoji">📈</span> Relatórios</div>
+<button class="logout-btn" onclick="handleLogout()">🚪 Sair do Sistema</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<!-- ==================== DASHBOARD ==================== -->
+<div id="sec-dashboard" class="section active">
+<h1 style="margin-bottom:24px">📊 Dashboard</h1>
+
+<div class="grid g4">
+<div class="card">
+<div class="card-label">👥 Leads Hoje</div>
+<div class="card-value" style="color:#2563eb">24</div>
+<div class="card-sub">+12% vs ontem</div>
+</div>
+<div class="card">
+<div class="card-label">📈 Leads do Mês</div>
+<div class="card-value" style="color:#10b981">156</div>
+<div class="card-sub">+8% vs mês anterior</div>
+</div>
+<div class="card">
+<div class="card-label">📅 Visitas Agendadas</div>
+<div class="card-value" style="color:#f59e0b">8</div>
+<div class="card-sub">próximos 7 dias</div>
+</div>
+<div class="card">
+<div class="card-label">💰 Vendas Fechadas</div>
+<div class="card-value" style="color:#8b5cf6">12</div>
+<div class="card-sub">R$ 8.4M este mês</div>
+</div>
+</div>
+
+<div class="grid g2">
+<div class="card">
+<div class="card-label" style="margin-bottom:12px">📊 Propostas em Aberto</div>
+<div class="card-value" style="color:#f97316;font-size:28px">6</div>
+<div class="card-sub">R$ 4.2M em negociação</div>
+</div>
+<div class="card">
+<div class="card-label" style="margin-bottom:12px">🎯 Taxa de Conversão</div>
+<div class="card-value" style="color:#10b981;font-size:28px">23%</div>
+<div style="background:#e2e8f0;height:10px;border-radius:5px;margin-top:8px"><div style="background:#10b981;height:10px;border-radius:5px;width:23%"></div></div>
+</div>
+</div>
+
+<div class="table-wrap" style="margin-bottom:24px">
+<h2>📋 Últimos Leads</h2>
+<table>
+<thead><tr><th>Nome</th><th>Telefone</th><th>Origem</th><th>Status</th><th>Temperatura</th></tr></thead>
+<tbody>
+<tr><td><strong>Maria Silva</strong><br><small style="color:#94a3b8">maria@email.com</small></td><td>(21) 98765-4321</td><td><span class="badge b-purple">Instagram</span></td><td><span class="badge b-blue">Proposta</span></td><td>🔥 Quente</td></tr>
+<tr><td><strong>Carlos Santos</strong><br><small style="color:#94a3b8">carlos@email.com</small></td><td>(21) 97654-3210</td><td><span class="badge b-blue">Meta Ads</span></td><td><span class="badge b-green">Visita Agendada</span></td><td>🔥 Quente</td></tr>
+<tr><td><strong>Ana Beatriz</strong><br><small style="color:#94a3b8">ana@email.com</small></td><td>(21) 96321-0987</td><td><span class="badge b-green">Site</span></td><td><span class="badge b-yellow">Qualificação</span></td><td>🌤️ Morno</td></tr>
+<tr><td><strong>Roberto Oliveira</strong><br><small style="color:#94a3b8">roberto@email.com</small></td><td>(21) 95432-1098</td><td><span class="badge b-yellow">WhatsApp</span></td><td><span class="badge b-blue">1º Contato</span></td><td>🌤️ Morno</td></tr>
+<tr><td><strong>Fernanda Costa</strong><br><small style="color:#94a3b8">fernanda@email.com</small></td><td>(21) 94567-8901</td><td><span class="badge b-purple">Indicação</span></td><td><span class="badge b-gray">Novo Lead</span></td><td>❄️ Frio</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="action-cards">
+<div class="action-card" style="background:linear-gradient(135deg,#2563eb,#3b82f6)" onclick="navigate('leads',document.querySelectorAll('.nav-item')[1])">
+<h3>➕ Novo Lead</h3><p>Cadastre um contato rapidamente</p>
+</div>
+<div class="action-card" style="background:linear-gradient(135deg,#10b981,#34d399)" onclick="navigate('kanban',document.querySelectorAll('.nav-item')[2])">
+<h3>🎯 Ver Funil</h3><p>Movimente seus leads no Kanban</p>
+</div>
+<div class="action-card" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)" onclick="navigate('radar',document.querySelectorAll('.nav-item')[4])">
+<h3>🤖 Radar IA</h3><p>Veja oportunidades automáticas</p>
+</div>
+</div>
+</div>
+
+<!-- ==================== LEADS ==================== -->
+<div id="sec-leads" class="section">
+<div class="page-header">
+<h1>👥 Gestão de Leads</h1>
+<button class="btn btn-sm" onclick="openModal('modalNewLead')">➕ Novo Lead</button>
+</div>
+
+<input class="search-bar" placeholder="🔍 Pesquisar por nome, telefone ou email..." oninput="searchLeads(this.value)">
+
+<div class="tabs">
+<button class="tab-btn active" onclick="filterByTemp('todos',this)">Todos (5)</button>
+<button class="tab-btn" onclick="filterByTemp('quente',this)">🔥 Quentes (2)</button>
+<button class="tab-btn" onclick="filterByTemp('morno',this)">🌤️ Mornos (2)</button>
+<button class="tab-btn" onclick="filterByTemp('frio',this)">❄️ Frios (1)</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Nome</th><th>Telefone</th><th>Interesse</th><th>Origem</th><th>Status</th><th>Temp.</th><th>Ação</th></tr></thead>
+<tbody id="leadsTableBody">
+<tr data-temp="quente"><td><strong>Maria Silva</strong><br><small style="color:#94a3b8">maria@email.com</small></td><td>(21) 98765-4321</td><td>Copacabana<br><small style="color:#94a3b8">Apartamento • R$500k-1M</small></td><td><span class="badge b-purple">Instagram</span></td><td><span class="badge b-blue">Proposta</span></td><td>🔥</td><td><button class="btn btn-green btn-sm" onclick="openModal('modalViewLead')">👁️ Ver</button></td></tr>
+<tr data-temp="quente"><td><strong>Carlos Santos</strong><br><small style="color:#94a3b8">carlos@email.com</small></td><td>(21) 97654-3210</td><td>Barra da Tijuca<br><small style="color:#94a3b8">Casa • R$1M-2M</small></td><td><span class="badge b-blue">Meta Ads</span></td><td><span class="badge b-green">Visita</span></td><td>🔥</td><td><button class="btn btn-green btn-sm" onclick="openModal('modalViewLead')">👁️ Ver</button></td></tr>
+<tr data-temp="morno"><td><strong>Ana Beatriz</strong><br><small style="color:#94a3b8">ana@email.com</small></td><td>(21) 96321-0987</td><td>Copacabana<br><small style="color:#94a3b8">Studio • R$200k-500k</small></td><td><span class="badge b-green">Site</span></td><td><span class="badge b-yellow">Qualificação</span></td><td>🌤️</td><td><button class="btn btn-green btn-sm" onclick="openModal('modalViewLead')">👁️ Ver</button></td></tr>
+<tr data-temp="morno"><td><strong>Roberto Oliveira</strong><br><small style="color:#94a3b8">roberto@email.com</small></td><td>(21) 95432-1098</td><td>Leblon<br><small style="color:#94a3b8">Cobertura • R$2M-5M</small></td><td><span class="badge b-yellow">WhatsApp</span></td><td><span class="badge b-blue">1º Contato</span></td><td>🌤️</td><td><button class="btn btn-green btn-sm" onclick="openModal('modalViewLead')">👁️ Ver</button></td></tr>
+<tr data-temp="frio"><td><strong>Fernanda Costa</strong><br><small style="color:#94a3b8">fernanda@email.com</small></td><td>(21) 94567-8901</td><td>Barra da Tijuca<br><small style="color:#94a3b8">Apartamento • R$800k-1.2M</small></td><td><span class="badge b-purple">Indicação</span></td><td><span class="badge b-gray">Novo Lead</span></td><td>❄️</td><td><button class="btn btn-green btn-sm" onclick="openModal('modalViewLead')">👁️ Ver</button></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ==================== KANBAN ==================== -->
+<div id="sec-kanban" class="section">
+<div class="page-header">
+<h1>🎯 Funil de Vendas</h1>
+<span class="badge b-blue" style="font-size:13px;padding:8px 16px">Total: 5 leads no funil</span>
+</div>
+
+<div class="kanban">
+<div class="kanban-col" style="border-top-color:#94a3b8">
+<h4>📥 Novo Lead (1)</h4>
+<div class="kanban-item" style="border-left-color:#94a3b8" draggable="true">
+<div class="ki-name">Fernanda Costa</div>
+<small>Indicação • ❄️ Frio</small><br>
+<small>Barra da Tijuca</small>
+</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#3b82f6">
+<h4>📞 1º Contato (1)</h4>
+<div class="kanban-item" style="border-left-color:#3b82f6" draggable="true">
+<div class="ki-name">Roberto Oliveira</div>
+<small>WhatsApp • 🌤️ Morno</small><br>
+<small>Leblon • Cobertura</small>
+</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#06b6d4">
+<h4>🔍 Qualificação (1)</h4>
+<div class="kanban-item" style="border-left-color:#06b6d4" draggable="true">
+<div class="ki-name">Ana Beatriz</div>
+<small>Site • 🌤️ Morno</small><br>
+<small>Copacabana • Studio</small>
+</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#8b5cf6">
+<h4>🎬 Apresentação (0)</h4>
+<div class="kanban-empty">Arraste leads aqui</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#a855f7">
+<h4>🏠 Visita (1)</h4>
+<div class="kanban-item" style="border-left-color:#a855f7" draggable="true">
+<div class="ki-name">Carlos Santos</div>
+<small>Meta Ads • 🔥 Quente</small><br>
+<small>Barra da Tijuca • Casa</small>
+</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#f59e0b">
+<h4>📄 Proposta (1)</h4>
+<div class="kanban-item" style="border-left-color:#f59e0b" draggable="true">
+<div class="ki-name">Maria Silva</div>
+<small>Instagram • 🔥 Quente</small><br>
+<small>Copacabana • Apto</small>
+</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#f97316">
+<h4>🤝 Negociação (0)</h4>
+<div class="kanban-empty">Arraste leads aqui</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#10b981">
+<h4>✅ Venda Fechada (0)</h4>
+<div class="kanban-empty">Arraste leads aqui</div>
+</div>
+
+<div class="kanban-col" style="border-top-color:#ef4444">
+<h4>❌ Perdido (0)</h4>
+<div class="kanban-empty">Arraste leads aqui</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== IMOVEIS ==================== -->
+<div id="sec-imoveis" class="section">
+<div class="page-header">
+<h1>🏘️ Catálogo de Imóveis</h1>
+<button class="btn btn-sm" onclick="openModal('modalNewImovel')">➕ Novo Imóvel</button>
+</div>
+
+<div class="grid g3">
+<div class="imovel-card">
+<div class="imovel-img" style="background:#dbeafe">🏢</div>
+<div class="imovel-body">
+<span class="badge b-blue code">APT001</span>
+<h3>Apartamento Vista Mar</h3>
+<div class="details">📍 Copacabana • 3 quartos • 1 suíte • 120m²</div>
+<div class="price">R$ 850.000</div>
+<span class="badge b-green" style="margin-top:8px">✅ Disponível</span>
+</div>
+</div>
+
+<div class="imovel-card">
+<div class="imovel-img" style="background:#dcfce7">🏡</div>
+<div class="imovel-body">
+<span class="badge b-green code">CASA001</span>
+<h3>Casa Ampla com Piscina</h3>
+<div class="details">📍 Barra da Tijuca • 4 quartos • 2 suítes • 250m²</div>
+<div class="price">R$ 1.500.000</div>
+<span class="badge b-green" style="margin-top:8px">✅ Disponível</span>
+</div>
+</div>
+
+<div class="imovel-card">
+<div class="imovel-img" style="background:#fef3c7">🏠</div>
+<div class="imovel-body">
+<span class="badge b-yellow code">STUDIO001</span>
+<h3>Studio Compacto</h3>
+<div class="details">📍 Copacabana • 1 quarto • 45m²</div>
+<div class="price">R$ 350.000</div>
+<span class="badge b-green" style="margin-top:8px">✅ Disponível</span>
+</div>
+</div>
+
+<div class="imovel-card">
+<div class="imovel-img" style="background:#e0e7ff">🏰</div>
+<div class="imovel-body">
+<span class="badge b-purple code">COB001</span>
+<h3>Cobertura Duplex Luxo</h3>
+<div class="details">📍 Leblon • 4 quartos • 3 suítes • 350m²</div>
+<div class="price">R$ 3.500.000</div>
+<span class="badge b-green" style="margin-top:8px">✅ Disponível</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== RADAR IA ==================== -->
+<div id="sec-radar" class="section">
+<h1 style="margin-bottom:20px">🤖 Radar de Oportunidades</h1>
+
+<div class="card mb" style="background:linear-gradient(135deg,#1e40af,#7c3aed);color:#fff;padding:28px">
+<h2 style="color:#fff;margin-bottom:8px;font-size:22px">🎯 17 clientes compatíveis encontrados!</h2>
+<p style="opacity:.9;font-size:15px">A Inteligência Artificial analisou seus imóveis e encontrou leads com interesses compatíveis.</p>
+</div>
+
+<div class="grid g4 mb">
+<div class="card"><div class="card-label">🎯 Oportunidades</div><div class="card-value" style="color:#2563eb">17</div></div>
+<div class="card"><div class="card-label">👥 Clientes Únicos</div><div class="card-value" style="color:#10b981">5</div></div>
+<div class="card"><div class="card-label">🏘️ Imóveis Match</div><div class="card-value" style="color:#8b5cf6">4</div></div>
+<div class="card"><div class="card-label">📊 Score Médio</div><div class="card-value" style="color:#f59e0b">78%</div></div>
+</div>
+
+<div class="table-wrap">
+<h2>🔍 Oportunidades Encontradas</h2>
+<table>
+<thead><tr><th>Cliente</th><th>Imóvel</th><th>Compatibilidade</th><th>Motivos</th><th>Ação</th></tr></thead>
+<tbody>
+<tr>
+<td><strong>Maria Silva</strong><br><small style="color:#94a3b8">Interesse: Copacabana</small></td>
+<td>Apto Vista Mar<br><small style="color:#94a3b8">Copacabana • R$ 850.000</small></td>
+<td><span class="badge b-green" style="font-size:14px;padding:6px 14px">90%</span></td>
+<td><span class="tag">Bairro ✅</span><span class="tag">Tipo ✅</span><span class="tag">Preço ✅</span></td>
+<td><button class="btn btn-green btn-sm" onclick="alert('💬 Mensagem enviada para Maria Silva!')">💬 Enviar</button></td>
+</tr>
+<tr>
+<td><strong>Carlos Santos</strong><br><small style="color:#94a3b8">Interesse: Barra da Tijuca</small></td>
+<td>Casa com Piscina<br><small style="color:#94a3b8">Barra da Tijuca • R$ 1.500.000</small></td>
+<td><span class="badge b-green" style="font-size:14px;padding:6px 14px">85%</span></td>
+<td><span class="tag">Bairro ✅</span><span class="tag">Tipo ✅</span><span class="tag">Preço ✅</span></td>
+<td><button class="btn btn-green btn-sm" onclick="alert('💬 Mensagem enviada para Carlos Santos!')">💬 Enviar</button></td>
+</tr>
+<tr>
+<td><strong>Ana Beatriz</strong><br><small style="color:#94a3b8">Interesse: Copacabana</small></td>
+<td>Studio Compacto<br><small style="color:#94a3b8">Copacabana • R$ 350.000</small></td>
+<td><span class="badge b-green" style="font-size:14px;padding:6px 14px">80%</span></td>
+<td><span class="tag">Bairro ✅</span><span class="tag">Tipo ✅</span><span class="tag">Preço ✅</span></td>
+<td><button class="btn btn-green btn-sm" onclick="alert('💬 Mensagem enviada para Ana Beatriz!')">💬 Enviar</button></td>
+</tr>
+<tr>
+<td><strong>Roberto Oliveira</strong><br><small style="color:#94a3b8">Interesse: Leblon</small></td>
+<td>Cobertura Duplex<br><small style="color:#94a3b8">Leblon • R$ 3.500.000</small></td>
+<td><span class="badge b-yellow" style="font-size:14px;padding:6px 14px">70%</span></td>
+<td><span class="tag">Bairro ✅</span><span class="tag">Tipo ✅</span></td>
+<td><button class="btn btn-green btn-sm" onclick="alert('💬 Mensagem enviada para Roberto Oliveira!')">💬 Enviar</button></td>
+</tr>
+<tr>
+<td><strong>Fernanda Costa</strong><br><small style="color:#94a3b8">Interesse: Barra da Tijuca</small></td>
+<td>Casa com Piscina<br><small style="color:#94a3b8">Barra da Tijuca • R$ 1.500.000</small></td>
+<td><span class="badge b-yellow" style="font-size:14px;padding:6px 14px">65%</span></td>
+<td><span class="tag">Bairro ✅</span></td>
+<td><button class="btn btn-green btn-sm" onclick="alert('💬 Mensagem enviada para Fernanda Costa!')">💬 Enviar</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ==================== AGENDA ==================== -->
+<div id="sec-agenda" class="section">
+<h1 style="margin-bottom:24px">📅 Agenda</h1>
+
+<div class="grid g2">
+<div class="card" style="border-left:4px solid #2563eb">
+<div class="card-label">📅 Hoje - 14:00</div>
+<h3 style="margin:8px 0">🏠 Visita - Maria Silva</h3>
+<p style="font-size:13px;color:#64748b">Apartamento em Copacabana<br>APT001 - Apto Vista Mar • R$ 850.000</p>
+<button class="btn btn-sm btn-green mt" onclick="alert('✅ Visita confirmada!')">✅ Confirmar</button>
+</div>
+
+<div class="card" style="border-left:4px solid #10b981">
+<div class="card-label">📅 Amanhã - 10:00</div>
+<h3 style="margin:8px 0">🤝 Reunião - Carlos Santos</h3>
+<p style="font-size:13px;color:#64748b">Discutir opções de casa<br>Barra da Tijuca • R$ 1.5M</p>
+<button class="btn btn-sm btn-green mt" onclick="alert('✅ Reunião confirmada!')">✅ Confirmar</button>
+</div>
+
+<div class="card" style="border-left:4px solid #f59e0b">
+<div class="card-label">📅 Sexta - 15:00</div>
+<h3 style="margin:8px 0">📞 Ligação - Ana Beatriz</h3>
+<p style="font-size:13px;color:#64748b">Follow-up de qualificação<br>Enviar opções de studio</p>
+<button class="btn btn-sm btn-green mt" onclick="alert('✅ Ligação agendada!')">✅ Confirmar</button>
+</div>
+
+<div class="card" style="border-left:4px solid #8b5cf6">
+<div class="card-label">📅 Segunda - 09:00</div>
+<h3 style="margin:8px 0">🏠 Visita - Roberto Oliveira</h3>
+<p style="font-size:13px;color:#64748b">Cobertura no Leblon<br>COB001 - Duplex Luxo • R$ 3.5M</p>
+<button class="btn btn-sm btn-green mt" onclick="alert('✅ Visita confirmada!')">✅ Confirmar</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== TAREFAS ==================== -->
+<div id="sec-tarefas" class="section">
+<h1 style="margin-bottom:24px">✅ Tarefas</h1>
+
+<div class="card">
+<div class="stat-row">
+<div style="flex:1">
+<strong>📞 Ligar para Maria Silva</strong><br>
+<small style="color:#94a3b8">Apresentar proposta APT001 • Vence hoje</small>
+</div>
+<span class="badge b-red">🔴 Urgente</span>
+<button class="btn btn-green btn-sm" style="margin-left:12px" onclick="this.parentElement.style.opacity='0.3';this.textContent='✅ Feito'">Concluir</button>
+</div>
+
+<div class="stat-row">
+<div style="flex:1">
+<strong>🏠 Agendar visita com Carlos Santos</strong><br>
+<small style="color:#94a3b8">Casa Barra da Tijuca • Vence amanhã</small>
+</div>
+<span class="badge b-red">🔴 Urgente</span>
+<button class="btn btn-green btn-sm" style="margin-left:12px" onclick="this.parentElement.style.opacity='0.3';this.textContent='✅ Feito'">Concluir</button>
+</div>
+
+<div class="stat-row">
+<div style="flex:1">
+<strong>📧 Enviar fotos para Ana Beatriz</strong><br>
+<small style="color:#94a3b8">Studios em Copacabana • Vence sexta</small>
+</div>
+<span class="badge b-yellow">🟡 Média</span>
+<button class="btn btn-green btn-sm" style="margin-left:12px" onclick="this.parentElement.style.opacity='0.3';this.textContent='✅ Feito'">Concluir</button>
+</div>
+
+<div class="stat-row">
+<div style="flex:1">
+<strong>💬 Responder Roberto no WhatsApp</strong><br>
+<small style="color:#94a3b8">Informações da cobertura Leblon • Vence sexta</small>
+</div>
+<span class="badge b-yellow">🟡 Média</span>
+<button class="btn btn-green btn-sm" style="margin-left:12px" onclick="this.parentElement.style.opacity='0.3';this.textContent='✅ Feito'">Concluir</button>
+</div>
+
+<div class="stat-row">
+<div style="flex:1">
+<strong>📋 Completar cadastro Fernanda Costa</strong><br>
+<small style="color:#94a3b8">Preencher dados faltantes • Vence segunda</small>
+</div>
+<span class="badge b-blue">🔵 Baixa</span>
+<button class="btn btn-green btn-sm" style="margin-left:12px" onclick="this.parentElement.style.opacity='0.3';this.textContent='✅ Feito'">Concluir</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== WHATSAPP ==================== -->
+<div id="sec-whatsapp" class="section">
+<h1 style="margin-bottom:24px">💬 WhatsApp</h1>
+
+<div class="chat-layout">
+<div class="chat-list">
+<div class="chat-contact active">
+<div class="cc-name">Maria Silva</div>
+<div class="cc-msg">Oi! Gostei muito do apartamento...</div>
+</div>
+<div class="chat-contact">
+<div class="cc-name">Carlos Santos</div>
+<div class="cc-msg">Podemos marcar a visita para sábado?</div>
+</div>
+<div class="chat-contact">
+<div class="cc-name">Ana Beatriz</div>
+<div class="cc-msg">Tem studio disponível na faixa de 300k?</div>
+</div>
+<div class="chat-contact">
+<div class="cc-name">Roberto Oliveira</div>
+<div class="cc-msg">Qual o valor da cobertura no Leblon?</div>
+</div>
+<div class="chat-contact">
+<div class="cc-name">Fernanda Costa</div>
+<div class="cc-msg">Olá, o João me indicou você...</div>
+</div>
+</div>
+
+<div class="chat-window">
+<div class="chat-header">
+<strong>Maria Silva</strong> • <small style="color:#94a3b8">(21) 98765-4321 • 🟢 Online</small>
+</div>
+<div class="chat-messages">
+<div class="msg msg-in">
+Olá! Vi o anúncio do apartamento em Copacabana com vista para o mar. Ainda está disponível?
+<div class="msg-time">14:30</div>
+</div>
+<div class="msg msg-out">
+Olá Maria! Sim, está disponível! 😊 O apartamento tem 3 quartos, 1 suíte, 120m² e uma vista linda para o mar. Gostaria de agendar uma visita?
+<div class="msg-time">14:35</div>
+</div>
+<div class="msg msg-in">
+Que maravilha! Sim, gostaria muito! Pode ser amanhã à tarde?
+<div class="msg-time">14:40</div>
+</div>
+<div class="msg msg-out">
+Perfeito! Agendei sua visita para amanhã às 14h. Vou te enviar o endereço completo. Até lá! 🏠
+<div class="msg-time">14:45</div>
+</div>
+<div class="msg msg-in">
+Obrigada! Estou muito animada. Até amanhã! 😄
+<div class="msg-time">14:48</div>
+</div>
+</div>
+<div class="chat-input">
+<input id="chatInput" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter')sendMessage()">
+<button class="btn" style="width:auto;padding:12px 18px" onclick="sendMessage()">📤</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== RELATORIOS ==================== -->
+<div id="sec-relatorios" class="section">
+<h1 style="margin-bottom:24px">📈 Relatórios</h1>
+
+<div class="grid g3 mb">
+<div class="card">
+<div class="card-label">🎯 Taxa de Conversão</div>
+<div class="card-value" style="color:#10b981">23%</div>
+<div style="background:#e2e8f0;height:12px;border-radius:6px;margin-top:10px"><div style="background:#10b981;height:12px;border-radius:6px;width:23%"></div></div>
+</div>
+<div class="card">
+<div class="card-label">⏱️ Tempo Médio até Venda</div>
+<div class="card-value" style="color:#2563eb">18 dias</div>
+<div class="card-sub">média dos últimos 3 meses</div>
+</div>
+<div class="card">
+<div class="card-label">💰 ROI das Campanhas</div>
+<div class="card-value" style="color:#8b5cf6">340%</div>
+<div class="card-sub">retorno sobre investimento</div>
+</div>
+</div>
+
+<div class="card mb">
+<h2>📊 Leads por Origem</h2>
+<div class="stat-row">
+<div class="flex"><span class="badge b-purple">Instagram</span></div>
+<div style="flex:1;margin:0 16px"><div style="background:#e2e8f0;height:20px;border-radius:6px"><div style="background:#8b5cf6;height:20px;border-radius:6px;width:29%;text-align:center;color:#fff;font-size:11px;line-height:20px">45</div></div></div>
+<strong>29%</strong>
+</div>
+<div class="stat-row">
+<div class="flex"><span class="badge b-blue">Meta Ads</span></div>
+<div style="flex:1;margin:0 16px"><div style="background:#e2e8f0;height:20px;border-radius:6px"><div style="background:#2563eb;height:20px;border-radius:6px;width:24%;text-align:center;color:#fff;font-size:11px;line-height:20px">38</div></div></div>
+<strong>24%</strong>
+</div>
+<div class="stat-row">
+<div class="flex"><span class="badge b-green">WhatsApp</span></div>
+<div style="flex:1;margin:0 16px"><div style="background:#e2e8f0;height:20px;border-radius:6px"><div style="background:#10b981;height:20px;border-radius:6px;width:21%;text-align:center;color:#fff;font-size:11px;line-height:20px">32</div></div></div>
+<strong>21%</strong>
+</div>
+<div class="stat-row">
+<div class="flex"><span class="badge b-yellow">Site</span></div>
+<div style="flex:1;margin:0 16px"><div style="background:#e2e8f0;height:20px;border-radius:6px"><div style="background:#f59e0b;height:20px;border-radius:6px;width:16%;text-align:center;color:#fff;font-size:11px;line-height:20px">25</div></div></div>
+<strong>16%</strong>
+</div>
+<div class="stat-row">
+<div class="flex"><span class="badge b-gray">Indicação</span></div>
+<div style="flex:1;margin:0 16px"><div style="background:#e2e8f0;height:20px;border-radius:6px"><div style="background:#64748b;height:20px;border-radius:6px;width:10%;text-align:center;color:#fff;font-size:11px;line-height:20px">16</div></div></div>
+<strong>10%</strong>
+</div>
+</div>
+
+<div class="card">
+<h2>🎯 Funil de Conversão</h2>
+<div class="stat-row"><div style="width:130px">Novo Lead</div><div style="flex:1"><div class="progress-bar" style="width:100%"><div class="progress-fill" style="background:#3b82f6;width:100%">156</div></div></div></div>
+<div class="stat-row"><div style="width:130px">1º Contato</div><div style="flex:1"><div class="progress-bar" style="width:100%"><div class="progress-fill" style="background:#06b6d4;width:80%">125</div></div></div></div>
+<div class="stat-row"><div style="width:130px">Qualificação</div><div style="flex:1"><div class="progress-bar" style="width:100%"><div class="progress-fill" style="background:#8b5cf6;width:55%">86</div></div></div></div>
+<div class="stat-row"><div style="width:130px">Visita</div><div style="flex:1"><div class="progress-bar" style="width:100%"><div class="progress-fill" style="background:#f59e0b;width:30%">47</div></div></div></div>
+<div class="stat-row"><div style="width:130px">Proposta</div><div style="flex:1"><div class="progress-bar" style="width:100%"><div class="progress-fill" style="background:#f97316;width:18%">28</div></div></div></div>
+<div class="stat-row"><div style="width:130px">Venda ✅</div><div style="flex:1"><div class="progress-bar" style="width:100%"><div class="progress-fill" style="background:#10b981;width:8%">12</div></div></div></div>
+</div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Modal Novo Lead -->
+<div id="modalNewLead" class="modal-overlay" onclick="if(event.target===this)closeModal('modalNewLead')">
+<div class="modal-content">
+<button class="modal-close" onclick="closeModal('modalNewLead')">&times;</button>
+<h2>➕ Novo Lead</h2>
+<label>Nome completo *</label>
+<input placeholder="Ex: João da Silva">
+<label>Telefone *</label>
+<input placeholder="(00) 00000-0000">
+<label>WhatsApp</label>
+<input placeholder="+55 00 00000-0000">
+<label>Email</label>
+<input placeholder="email@exemplo.com">
+<label>Origem do Lead</label>
+<select>
+<option>Instagram</option>
+<option>Meta Ads</option>
+<option>WhatsApp</option>
+<option>Site</option>
+<option>Indicação</option>
+<option>Imobiliária</option>
+<option>Outros</option>
+</select>
+<label>Bairro de Interesse</label>
+<input placeholder="Ex: Copacabana">
+<label>Tipo de Imóvel</label>
+<select>
+<option>Apartamento</option>
+<option>Casa</option>
+<option>Cobertura</option>
+<option>Studio</option>
+<option>Terreno</option>
+<option>Comercial</option>
+</select>
+<label>Faixa de Preço</label>
+<select>
+<option>Até R$ 300.000</option>
+<option>R$ 300.000 - R$ 500.000</option>
+<option>R$ 500.000 - R$ 1.000.000</option>
+<option>R$ 1.000.000 - R$ 2.000.000</option>
+<option>Acima de R$ 2.000.000</option>
+</select>
+<label>Observações</label>
+<textarea placeholder="Anotações sobre o lead..."></textarea>
+<button class="btn" style="margin-top:20px" onclick="alert('✅ Lead cadastrado com sucesso!');closeModal('modalNewLead')">💾 Salvar Lead</button>
+</div>
+</div>
+
+<!-- Modal Novo Imóvel -->
+<div id="modalNewImovel" class="modal-overlay" onclick="if(event.target===this)closeModal('modalNewImovel')">
+<div class="modal-content">
+<button class="modal-close" onclick="closeModal('modalNewImovel')">&times;</button>
+<h2>➕ Novo Imóvel</h2>
+<label>Código *</label>
+<input placeholder="Ex: APT003">
+<label>Título *</label>
+<input placeholder="Ex: Apartamento 2 quartos com varanda">
+<label>Bairro *</label>
+<input placeholder="Ex: Copacabana">
+<label>Tipo</label>
+<select>
+<option>Apartamento</option>
+<option>Casa</option>
+<option>Cobertura</option>
+<option>Studio</option>
+<option>Terreno</option>
+<option>Comercial</option>
+</select>
+<label>Quartos</label>
+<input type="number" placeholder="3">
+<label>Suítes</label>
+<input type="number" placeholder="1">
+<label>Área (m²)</label>
+<input type="number" placeholder="120">
+<label>Valor (R$)</label>
+<input type="number" placeholder="850000">
+<label>Descrição</label>
+<textarea placeholder="Descrição completa do imóvel..."></textarea>
+<button class="btn" style="margin-top:20px" onclick="alert('✅ Imóvel cadastrado com sucesso!');closeModal('modalNewImovel')">💾 Salvar Imóvel</button>
+</div>
+</div>
+
+<!-- Modal Ver Lead -->
+<div id="modalViewLead" class="modal-overlay" onclick="if(event.target===this)closeModal('modalViewLead')">
+<div class="modal-content">
+<button class="modal-close" onclick="closeModal('modalViewLead')">&times;</button>
+<h2>👤 Detalhes do Lead</h2>
+<div class="card mb">
+<h3>Maria Silva</h3>
+<p style="color:#64748b;margin-top:4px">📧 maria@email.com</p>
+<p style="color:#64748b">📞 (21) 98765-4321</p>
+<p style="color:#64748b">💬 WhatsApp: +5521987654321</p>
+<div style="margin-top:10px">
+<span class="badge b-purple">Instagram</span>
+<span class="badge b-blue">Proposta</span>
+<span class="tag">urgente</span>
+<span class="tag">financiamento-aprovado</span>
+</div>
+</div>
+<div class="card mb">
+<h3>🏠 Interesse</h3>
+<p style="margin-top:8px">📍 Bairro: <strong>Copacabana</strong></p>
+<p>🏢 Tipo: <strong>Apartamento</strong></p>
+<p>💰 Faixa: <strong>R$ 500.000 - R$ 1.000.000</strong></p>
+<p>📝 Obs: Procura apartamento com vista para o mar</p>
+</div>
+<div class="card">
+<h3>📋 Histórico</h3>
+<div class="stat-row"><small style="color:#94a3b8;width:100px">Hoje 14:48</small><div>💬 Mensagem recebida via WhatsApp</div></div>
+<div class="stat-row"><small style="color:#94a3b8;width:100px">Hoje 14:45</small><div>💬 Mensagem enviada via WhatsApp</div></div>
+<div class="stat-row"><small style="color:#94a3b8;width:100px">Ontem</small><div>📄 Status alterado para Proposta</div></div>
+<div class="stat-row"><small style="color:#94a3b8;width:100px">3 dias atrás</small><div>🏠 Visita realizada - APT001</div></div>
+<div class="stat-row"><small style="color:#94a3b8;width:100px">5 dias atrás</small><div>📥 Lead criado via Instagram</div></div>
+</div>
+<div class="flex mt" style="gap:10px">
+<button class="btn btn-green btn-sm" onclick="alert('💬 Abrindo WhatsApp...')">💬 WhatsApp</button>
+<button class="btn btn-purple btn-sm" onclick="alert('📞 Ligando...')">📞 Ligar</button>
+<button class="btn btn-sm" onclick="alert('📅 Agenda aberta')">📅 Agendar</button>
+</div>
+</div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+// Usuários válidos
+var users = {
+  'admin@apimovell.com.br': { password: 'admin123', nome: 'Admin APimóvel', cargo: 'Administrador' },
+  'joao@apimovell.com.br': { password: 'corretor123', nome: 'João Corretor', cargo: 'Corretor de Imóveis' }
+};
+
+// Login
+function handleLogin() {
+  var email = document.getElementById('loginEmail').value;
+  var password = document.getElementById('loginPassword').value;
+  var errorEl = document.getElementById('loginError');
+  
+  if (users[email] && users[email].password === password) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    document.getElementById('userInfo').innerHTML = '👤 ' + users[email].nome + '<br><small style="color:#94a3b8">' + users[email].cargo + '</small>';
+    errorEl.style.display = 'none';
+  } else {
+    errorEl.textContent = '❌ Email ou senha incorretos. Tente novamente.';
+    errorEl.style.display = 'block';
+  }
+}
+
+// Logout
+function handleLogout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appScreen').style.display = 'none';
+}
+
+// Navegação
+function navigate(sectionId, navElement) {
+  // Esconder todas as seções
+  var sections = document.querySelectorAll('.section');
+  for (var i = 0; i < sections.length; i++) {
+    sections[i].classList.remove('active');
+  }
+  // Mostrar seção selecionada
+  document.getElementById('sec-' + sectionId).classList.add('active');
+  
+  // Atualizar menu
+  var navItems = document.querySelectorAll('.nav-item');
+  for (var i = 0; i < navItems.length; i++) {
+    navItems[i].classList.remove('active');
+  }
+  if (navElement) navElement.classList.add('active');
+}
+
+// Modal
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// Pesquisa de Leads
+function searchLeads(value) {
+  var rows = document.querySelectorAll('#leadsTableBody tr');
+  for (var i = 0; i < rows.length; i++) {
+    var text = rows[i].textContent.toLowerCase();
+    rows[i].style.display = text.includes(value.toLowerCase()) ? '' : 'none';
+  }
+}
+
+// Filtro por temperatura
+function filterByTemp(temp, btn) {
+  var tabs = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.remove('active');
+  }
+  btn.classList.add('active');
+  
+  var rows = document.querySelectorAll('#leadsTableBody tr');
+  for (var i = 0; i < rows.length; i++) {
+    if (temp === 'todos') {
+      rows[i].style.display = '';
+    } else {
+      rows[i].style.display = rows[i].dataset.temp === temp ? '' : 'none';
+    }
+  }
+}
+
+// Enviar mensagem no chat
+function sendMessage() {
+  var input = document.getElementById('chatInput');
+  var msg = input.value.trim();
+  if (!msg) return;
+  
+  var messagesDiv = document.querySelector('.chat-messages');
+  var newMsg = document.createElement('div');
+  newMsg.className = 'msg msg-out';
+  newMsg.innerHTML = msg + '<div class="msg-time">Agora</div>';
+  messagesDiv.appendChild(newMsg);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  input.value = '';
+  
+  // Simular resposta após 2 segundos
+  setTimeout(function() {
+    var responses = [
+      'Que ótimo! Vou verificar a disponibilidade. 😊',
+      'Perfeito! Posso te enviar mais fotos do imóvel?',
+      'Claro! Vou agendar a visita para você.',
+      'Entendi! Tenho outras opções que podem te interessar também.',
+      'Maravilha! Vou preparar a documentação.'
+    ];
+    var randomResponse = responses[Math.floor(Math.random() * responses.length)];
+    var replyMsg = document.createElement('div');
+    replyMsg.className = 'msg msg-in';
+    replyMsg.innerHTML = randomResponse + '<div class="msg-time">Agora</div>';
+    messagesDiv.appendChild(replyMsg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }, 2000);
+}
+
+// Enter no login
+document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') handleLogin();
+});
+</script>
+
+</body>
+</html>
